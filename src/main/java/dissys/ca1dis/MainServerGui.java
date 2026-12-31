@@ -224,6 +224,7 @@ public class MainServerGui extends javax.swing.JFrame {
         // if it is empty
         if (productId.isEmpty()) {
             resultTextArea.setText("Please, scan product ID. (e.g., A01)");
+            return;
         }
 
         // set button
@@ -298,7 +299,7 @@ public class MainServerGui extends javax.swing.JFrame {
                     resultTextArea.append("\n=== Summary ===\n");
                     resultTextArea.append("Date: " + reply.getDay() + "\n");
                     resultTextArea.append("Total credit: " + reply.getPersonalCredit().getTotalCredit() + "\n");
-                    resultTextArea.append("Total carbon: " + reply.getSummary().getCarbon() + "\n");
+                    resultTextArea.append("Total carbon: " + String.format("%.1f", reply.getSummary().getCarbon()) + "\n");
                 }),
                 err -> javax.swing.SwingUtilities.invokeLater(() -> {
                     resultTextArea.append("Error: " + err.getMessage() + "\n");
