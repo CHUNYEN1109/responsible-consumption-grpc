@@ -4,6 +4,7 @@
 /target/
 /generated/
 /generated/grpc/
+/src/main/java/generated/
 
 # NetBeans private files
 /nbproject/private/
