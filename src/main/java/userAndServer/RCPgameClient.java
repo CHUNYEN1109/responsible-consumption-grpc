@@ -216,7 +216,7 @@ public class RCPgameClient implements AutoCloseable {
             boolean result = loginResponse.getConfirmation().getResult();
             
             String message = loginResponse.getConfirmation().getMessage();
-            System.out.println("ID: " + loginRequest.getId() + ", Password: " + loginRequest.getPassword() + "\nResult: " + result + ", " + message);
+            System.out.println("ID: " + loginRequest.getId() + "\nResult: " + result + ", " + message);
             return result;
             
         } catch (StatusRuntimeException e) {
