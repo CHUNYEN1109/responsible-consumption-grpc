@@ -42,7 +42,7 @@ public class LoginSystemGui extends javax.swing.JFrame {
         userIdLabel = new javax.swing.JLabel();
         passwordLabel = new javax.swing.JLabel();
         userIdTextField = new javax.swing.JTextField();
-        passwordTextField = new javax.swing.JTextField();
+        passwordTextField = new javax.swing.JPasswordField();
         loginButton = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         loginSystemResult = new javax.swing.JTextArea();
@@ -141,7 +141,8 @@ public class LoginSystemGui extends javax.swing.JFrame {
 
     private void loginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginButtonActionPerformed
         String userId = new String(userIdTextField.getText().trim());
-        String password = new String(passwordTextField.getText().trim());
+        // passwords are not trimmed: spaces can be part of a password
+        String password = new String(passwordTextField.getPassword());
         // set result
         loginButton.setEnabled(false);
         loginSystemResult.setText("Logging in...");
@@ -193,6 +194,8 @@ public class LoginSystemGui extends javax.swing.JFrame {
         }
         //</editor-fold>
 
+        // find the server and open this window, same as running RCPgameClient
+        RCPgameClient.main(args);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -201,7 +204,7 @@ public class LoginSystemGui extends javax.swing.JFrame {
     private javax.swing.JButton loginButton;
     private javax.swing.JTextArea loginSystemResult;
     private javax.swing.JLabel passwordLabel;
-    private javax.swing.JTextField passwordTextField;
+    private javax.swing.JPasswordField passwordTextField;
     private javax.swing.JLabel userIdLabel;
     private javax.swing.JTextField userIdTextField;
     // End of variables declaration//GEN-END:variables

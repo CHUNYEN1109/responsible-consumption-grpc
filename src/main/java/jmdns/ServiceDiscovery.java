@@ -38,8 +38,8 @@ public class ServiceDiscovery {
         try {
 
             // Create a JmDNS instance
-            this.jmdns = JmDNS.create(InetAddress.getLocalHost());
-            System.out.println("Client: InetAddress.getLocalHost():" + InetAddress.getLocalHost());
+            this.jmdns = JmDNS.create();
+            System.out.println("Client: jmDNS bound to " + jmdns.getInetAddress());
             
             
             // Add a service listener that listens for the required service type on localhost

@@ -51,10 +51,14 @@ public class ProducttrackServer extends ProductTrackImplBase {
                 // gets all the info recorded for the product ID and returns the first one on the list
                 Product p = productMap.getInfoById(v.getProductId());
                 if (p == null) {
-                    ProductReply reply = ProductReply.newBuilder().setProductId("Not Data: " + v.getProductId()).build();
+                    // keep the stream open so later IDs still get answers; flag this one as not found
+                    ProductReply reply = ProductReply.newBuilder()
+                            .setProductId(v.getProductId())
+                            .setFound(false)
+                            .build();
                     responseObserver.onNext(reply);
                     return;
-                };
+                }
                 // set reply variables
                 double carbon = p.getCarbon();
                 String manufacturer = p.getManufactuer();
@@ -68,6 +72,7 @@ public class ProducttrackServer extends ProductTrackImplBase {
                         .setDescription(description)
                         .setCarbon(carbon)
                         .setImpactPoint(impactPoint)
+                        .setFound(true)
                         .build();
                 responseObserver.onNext(reply);
 

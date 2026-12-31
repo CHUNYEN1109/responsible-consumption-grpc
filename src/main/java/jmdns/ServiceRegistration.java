@@ -24,8 +24,8 @@ public class ServiceRegistration {
      * invoking registerService. The constructor creates the DNS register object
      */
     private ServiceRegistration() throws UnknownHostException, IOException {
-        jmdns = JmDNS.create(InetAddress.getLocalHost());
-        System.out.println("Register: InetAddress.getLocalHost():" + InetAddress.getLocalHost());
+        jmdns = JmDNS.create();
+        System.out.println("Register: jmDNS bound to " + jmdns.getInetAddress());
     }
 
     /**

@@ -81,7 +81,15 @@ public class ClientTest {
         //set request
         // requeest is empty 
         // invoke
+        // smoke test: call every service once against a running server
         try{
+            clientTest.loginfunction("u1", "password1");
+            clientTest.loginfunction("u1", "wrong");
+            clientTest.productTrack(Arrays.asList("A01", "A99", "A03"));
+            clientTest.activityTrackTest(Arrays.asList(
+                    ActivityRequest.newBuilder().setActivityType(ActivityType.WALK).build(),
+                    ActivityRequest.newBuilder().setActivityType(ActivityType.METRO).build(),
+                    ActivityRequest.newBuilder().setActivityType(ActivityType.BUS).build()));
             clientTest.getVirtualStatus();
         }finally{
             clientTest.shutdown();
@@ -183,6 +191,7 @@ public class ClientTest {
             @Override
             public void onNext(ProductReply reply) {
                 System.out.println("[SERVER REPLY] productId=" + reply.getProductId()
+                        + ", found=" + reply.getFound()
                         + ", manufacturer=" + reply.getManufacturer()
                         + ", description=" + reply.getDescription()
                         + ", carbon=" + reply.getCarbon()
@@ -242,7 +251,7 @@ public class ClientTest {
             // Output 
             boolean result = loginResponse.getConfirmation().getResult();
             String message = loginResponse.getConfirmation().getMessage();
-            System.out.println("ID: " + loginRequest.getId() + ", Password: " + loginRequest.getPassword() + "\nResult: " + result + ", " + message);
+            System.out.println("ID: " + loginRequest.getId() + "\nResult: " + result + ", " + message);
             return result;
 
         } catch (StatusRuntimeException e) {

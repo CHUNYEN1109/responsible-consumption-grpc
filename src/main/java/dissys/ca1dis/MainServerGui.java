@@ -236,6 +236,10 @@ public class MainServerGui extends javax.swing.JFrame {
             client.productTrack(
                     productId,
                     reply -> javax.swing.SwingUtilities.invokeLater(() -> {
+                        if (!reply.getFound()) {
+                            resultTextArea.append("Product " + reply.getProductId() + " not found.\n\n");
+                            return;
+                        }
                         resultTextArea.append(
                                 "ProductId: " + reply.getProductId()
                                 + "\nManufacturer: " + reply.getManufacturer()
@@ -293,6 +297,9 @@ public class MainServerGui extends javax.swing.JFrame {
         resultTextArea.setText("");
         resultTextArea.append("Activity tracking started...\n");
 
+        // holds this stream's observer so a late error from an old stream can't clear a newer one
+        final java.util.concurrent.atomic.AtomicReference<StreamObserver<ActivityRequest>> thisStream
+                = new java.util.concurrent.atomic.AtomicReference<>();
         activityReqObs = client.activityTrack(
                 // server the last return ActivityReply（summary）
                 reply -> javax.swing.SwingUtilities.invokeLater(() -> {
@@ -303,12 +310,15 @@ public class MainServerGui extends javax.swing.JFrame {
                 }),
                 err -> javax.swing.SwingUtilities.invokeLater(() -> {
                     resultTextArea.append("Error: " + err.getMessage() + "\n");
-                    activityReqObs = null;
+                    if (activityReqObs == thisStream.get()) {
+                        activityReqObs = null;
+                    }
                 }),
                 () -> javax.swing.SwingUtilities.invokeLater(() -> {
                     resultTextArea.append("Activity stream completed.\n");
                 })
         );
+        thisStream.set(activityReqObs);
     }
 
 

@@ -42,7 +42,7 @@ cd responsible-consumption-grpc
 mvn clean compile
 ```
 
-The build generates the gRPC classes from the `.proto` files.
+The build generates the gRPC classes from the `.proto` files into `target/generated-sources`. It downloads the right `protoc` for your machine, Apple Silicon included.
 
 **2. Start the server**
 
@@ -55,6 +55,14 @@ mvn exec:java -Dexec.mainClass="userAndServer.RegisterServer"
 ```bash
 mvn exec:java -Dexec.mainClass="userAndServer.RCPgameClient"
 ```
+
+**Run the tests**
+
+```bash
+mvn test
+```
+
+The tests start all four services in-process and call them through the client, so no server needs to be running. To check a running server instead, run the `ClientTest` class, which calls every service once.
 
 ### Sample data
 
@@ -80,3 +88,4 @@ src/main/
 - Data is held in memory, with no database
 - The virtual pet returns fixed values and is not yet linked to user activity
 - Connections are unencrypted and passwords are stored in plain text, so use it for local demos only
+- Login is enforced only by the client GUI: the server issues no session or token, so the product, sustainability and pet services answer any client, logged in or not

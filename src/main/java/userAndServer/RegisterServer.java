@@ -30,9 +30,6 @@ public class RegisterServer {
         String name = "gameServers";
         String type = "_grpc._tcp.local.";
         String text = "services=ProductTrackService,LoginService,SustainableActivityService,VirtualPetService;version=1";
-        // jmdns
-        JmDNS jmdns = JmDNS.create(InetAddress.getLocalHost());
-
         // Multiple Services
         ProducttrackServer productTrackServer = new ProducttrackServer();
         LoginServer loginServer = new LoginServer();
@@ -47,19 +44,28 @@ public class RegisterServer {
                     .addService(sustainableTrackServer)
                     .addService(virtualPetServer)
                     .build().start();
-            // Register by jmdns 
-            ServiceInfo info = ServiceInfo.create(type, name, port, text);
-            jmdns.registerService(info);
-            
+            // Register by jmdns (it picks a non-loopback interface itself). If it fails,
+            // keep serving: clients fall back to localhost:50051.
+            JmDNS jmdns = null;
+            try {
+                jmdns = JmDNS.create();
+                ServiceInfo info = ServiceInfo.create(type, name, port, text);
+                jmdns.registerService(info);
+            } catch (IOException e) {
+                logger.warning("jmDNS registration failed, clients must use localhost:" + port + " (" + e + ")");
+            }
+            final JmDNS registered = jmdns;
+
             // As long as close jmdns
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                try {
-                    jmdns.unregisterAllServices();
-                    jmdns.close();
-                    
-                    server.shutdown();
-                } catch (IOException ignored) {
+                if (registered != null) {
+                    try {
+                        registered.unregisterAllServices();
+                        registered.close();
+                    } catch (IOException ignored) {
+                    }
                 }
+                server.shutdown();
             }));
             
             logger.info("RegisterServer started, listening on port: " + port);

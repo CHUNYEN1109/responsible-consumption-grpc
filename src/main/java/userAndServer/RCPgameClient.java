@@ -65,7 +65,12 @@ public class RCPgameClient implements AutoCloseable {
     // Constructor
     public RCPgameClient(String host, int port) throws Exception {
         // put stubs into the channel
-        channel = ManagedChannelBuilder.forAddress(host, port).usePlaintext().build();
+        this(ManagedChannelBuilder.forAddress(host, port).usePlaintext().build());
+    }
+
+    // used by tests to connect to an in-process server
+    public RCPgameClient(ManagedChannel channel) {
+        this.channel = channel;
 
         loginServiceStub = LoginServiceGrpc.newBlockingStub(channel);
         productServiceStub = ProductTrackGrpc.newStub(channel);
@@ -79,10 +84,9 @@ public class RCPgameClient implements AutoCloseable {
         // Create Discovery intance
         ServiceDiscovery discovery = new ServiceDiscovery("_grpc._tcp.local.", "gameServers");
         ServiceInfo info = discovery.discoverService(3000);
+        discovery.close();
 
-        String host = (info != null && info.getHostAddresses().length > 0)
-                ? info.getHostAddresses()[0]
-                : "localhost";
+        String host = pickHost(info);
         int port = (info != null) ? info.getPort() : 50051;
 
         System.out.println("Discovered gRPC host=" + host + ", port=" + port);
@@ -91,6 +95,28 @@ public class RCPgameClient implements AutoCloseable {
         // open login Gui
         java.awt.EventQueue.invokeLater(() -> new LoginSystemGui(client).setVisible(true));
 
+    }
+
+    // Choose the address to connect to: IPv4 first, then a routable IPv6 address.
+    // IPv6 link-local addresses (e.g. fe80::1%en0) are skipped because gRPC
+    // cannot connect to them. With nothing usable, use localhost.
+    static String pickHost(ServiceInfo info) {
+        if (info == null) {
+            return "localhost";
+        }
+        for (java.net.Inet4Address a : info.getInet4Addresses()) {
+            if (!a.isLoopbackAddress()) {
+                return a.getHostAddress();
+            }
+        }
+        for (java.net.Inet6Address a : info.getInet6Addresses()) {
+            if (!a.isLinkLocalAddress() && !a.isLoopbackAddress()) {
+                String h = a.getHostAddress();
+                int zone = h.indexOf('%');
+                return zone >= 0 ? h.substring(0, zone) : h;
+            }
+        }
+        return "localhost";
     }
 
     // Type: Service Stream 

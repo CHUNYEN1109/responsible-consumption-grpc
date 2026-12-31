@@ -29,5 +29,7 @@ message ProductReply{
     string description =3; 
     int32 impactPoint =4; 
     string productId = 5;
-    
+    // false when no product has the requested ID; the other fields are then empty
+    bool found = 6;
+
 }
