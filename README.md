@@ -28,7 +28,7 @@ The server registers itself with jmDNS. The client searches for it for up to 3 s
 
 ## Tech Stack
 
-Java 8, gRPC, Protocol Buffers, jmDNS, Swing, Maven
+Java 8, gRPC, Protocol Buffers, jmDNS, Swing with [FlatLaf](https://www.formdev.com/flatlaf/), Maven
 
 ## Getting Started
 
@@ -62,7 +62,7 @@ mvn exec:java -Dexec.mainClass="userAndServer.RCPgameClient"
 mvn test
 ```
 
-The tests start all four services in-process and call them through the client, so no server needs to be running. To check a running server instead, run the `ClientTest` class, which calls every service once.
+The tests start the services in-process, call them through the client and click through the main window's cards, so no server or screen is needed. To check a running server instead, run the `ClientTest` class, which calls every service once.
 
 ### Sample data
 
